@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'core',
     'empresas',
     'usuarios',
+    'treinamentos',
 ]
 
 MIDDLEWARE = [

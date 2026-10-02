@@ -5,6 +5,8 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # Rotas dos Treinamentos (Trilhas e Aulas)
+    path('', include('treinamentos.urls')),
     # Rotas da aplicação por empresa
     path('', include('usuarios.urls')),
 ]

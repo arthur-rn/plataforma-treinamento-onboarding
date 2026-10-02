@@ -4,6 +4,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from empresas.models import Empresa
 from .forms import LoginEmpresaForm
+from django.db.models import Q
+from treinamentos.models import Trilha
 
 
 def login_empresa_view(request, slug):
@@ -61,7 +63,31 @@ def dashboard_empresa_view(request, slug):
         messages.error(request, 'Você não tem acesso a esta empresa.')
         return redirect('usuarios:login', slug=empresa.slug)
 
+    # 1. Filtra as trilhas ativas da empresa
+    trilhas_query = Trilha.objects.filter(empresa=empresa, ativo=True)
+
+    # 2. Regra de Negócio: Se o colaborador tem cargo, mostra as trilhas do cargo dele
+    #    OU trilhas sem cargo definido (que são gerais para toda a empresa)
+    if request.user.cargo:
+        trilhas_query = trilhas_query.filter(
+            Q(cargos=request.user.cargo) | Q(cargos__isnull=True)
+        ).distinct()
+    else:
+        trilhas_query = trilhas_query.filter(cargos__isnull=True).distinct()
+
+    # 3. Monta os dados de cada trilha com seu respectivo progresso
+    trilhas_dados = []
+    for trilha in trilhas_query:
+        total_aulas = trilha.total_aulas()
+        progresso = trilha.progresso_usuario(request.user) if total_aulas > 0 else 0
+        trilhas_dados.append({
+            'trilha': trilha,
+            'total_aulas': total_aulas,
+            'progresso': progresso,
+        })
+
     context = {
         'empresa': empresa,
+        'trilhas_dados': trilhas_dados,
     }
     return render(request, 'usuarios/dashboard.html', context)
