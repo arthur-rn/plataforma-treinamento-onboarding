@@ -5,11 +5,11 @@ from django.contrib import messages
 from empresas.models import Empresa
 from .forms import LoginEmpresaForm
 from django.db.models import Q
-from treinamentos.models import Trilha
+from treinamentos.models import Trilha, Checklist
 
 
 def login_empresa_view(request, slug):
-    # 1. Busca a empresa pelo slug da URL (ex: 'clinica-imagem')
+    # 1. Busca a empresa pelo slug da URL (ex: 'empresa-teste')
     empresa = get_object_or_404(Empresa, slug=slug, ativo=True)
 
     # Se o usuário já estiver logado e for dessa empresa, vai direto para o dashboard
@@ -86,8 +86,27 @@ def dashboard_empresa_view(request, slug):
             'progresso': progresso,
         })
 
+    # 4. Busca os Checklists ativos para o cargo do colaborador (ou gerais da empresa)
+    checklists_query = Checklist.objects.filter(empresa=empresa, ativo=True)
+    if request.user.cargo:
+        checklists_query = checklists_query.filter(
+            Q(cargos=request.user.cargo) | Q(cargos__isnull=True)
+        ).distinct()
+    else:
+        checklists_query = checklists_query.filter(cargos__isnull=True).distinct()
+    checklists_dados = []
+    for chk in checklists_query:
+        total_itens = chk.total_itens()
+        progresso = chk.progresso_usuario(request.user) if total_itens > 0 else 0
+        checklists_dados.append({
+            'checklist': chk,
+            'total_itens': total_itens,
+            'progresso': progresso,
+        })
+
     context = {
         'empresa': empresa,
         'trilhas_dados': trilhas_dados,
+        'checklists_dados': checklists_dados,
     }
     return render(request, 'usuarios/dashboard.html', context)

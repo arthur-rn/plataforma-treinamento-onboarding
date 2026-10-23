@@ -183,3 +183,213 @@ class ProgressoAula(models.Model):
     def __str__(self):
         status = "Concluída" if self.concluida else "Pendente"
         return f"{self.usuario.email} - {self.aula.titulo} ({status})"
+
+class Checklist(models.Model):
+    empresa = models.ForeignKey(
+        Empresa, 
+        on_delete=models.CASCADE, 
+        related_name='checklists', 
+        verbose_name='Empresa'
+    )
+    cargos = models.ManyToManyField(
+        Cargo, 
+        blank=True, 
+        related_name='checklists', 
+        verbose_name='Cargos Destinados',
+        help_text='Selecione os cargos que devem cumprir este checklist. Se vazio, será exibido para todos os colaboradores da empresa.'
+    )
+    titulo = models.CharField('Título do Checklist', max_length=150)
+    descricao = models.TextField('Descrição / Instruções Gerais', blank=True)
+    icone = models.CharField('Ícone / Emoji', max_length=10, default='📋', help_text='Ex: 📋, ✅, ⚙️, 🏥')
+    ordem = models.PositiveIntegerField('Ordem de Exibição', default=1)
+    ativo = models.BooleanField('Ativo', default=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Checklist Operacional'
+        verbose_name_plural = 'Checklists Operacionais'
+        ordering = ['ordem', 'titulo']
+
+    def __str__(self):
+        return f"{self.titulo} ({self.empresa.nome})"
+
+    def total_itens(self):
+        """Retorna o número total de tarefas deste checklist."""
+        return self.itens.count()
+
+    def progresso_usuario(self, usuario):
+        """Calcula a porcentagem (0 a 100) de tarefas concluídas pelo colaborador."""
+        total = self.total_itens()
+        if total == 0:
+            return 0
+        concluidos = ProgressoItemChecklist.objects.filter(
+            usuario=usuario,
+            item__checklist=self,
+            concluido=True
+        ).count()
+        return int((concluidos / total) * 100)
+
+
+class ItemChecklist(models.Model):
+    checklist = models.ForeignKey(
+        Checklist, 
+        on_delete=models.CASCADE, 
+        related_name='itens', 
+        verbose_name='Checklist'
+    )
+    titulo = models.CharField('Tarefa / Procedimento', max_length=255)
+    descricao = models.TextField('Instruções / Observações (Opcional)', blank=True)
+    ordem = models.PositiveIntegerField('Ordem', default=1)
+
+    class Meta:
+        verbose_name = 'Item do Checklist'
+        verbose_name_plural = 'Itens do Checklist'
+        ordering = ['ordem', 'id']
+
+    def __str__(self):
+        return f"{self.checklist.titulo} -> {self.titulo}"
+
+
+class ProgressoItemChecklist(models.Model):
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='progressos_checklists', 
+        verbose_name='Colaborador'
+    )
+    item = models.ForeignKey(
+        ItemChecklist, 
+        on_delete=models.CASCADE, 
+        related_name='progressos', 
+        verbose_name='Item'
+    )
+    concluido = models.BooleanField('Concluído', default=False)
+    concluido_em = models.DateTimeField('Concluído em', null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Progresso de Item de Checklist'
+        verbose_name_plural = 'Progressos de Itens de Checklist'
+        unique_together = ['usuario', 'item']
+
+    def __str__(self):
+        status = "Concluído" if self.concluido else "Pendente"
+        return f"{self.usuario.email} - {self.item.titulo} ({status})"
+
+class Quiz(models.Model):
+    empresa = models.ForeignKey(
+        Empresa, 
+        on_delete=models.CASCADE, 
+        related_name='quizzes', 
+        verbose_name='Empresa'
+    )
+    aula = models.OneToOneField(
+        Aula, 
+        on_delete=models.CASCADE, 
+        related_name='quiz', 
+        null=True, 
+        blank=True,
+        verbose_name='Aula Vinculada (Opcional)',
+        help_text='Vincule este quiz a uma aula específica para exibi-lo ao final dela.'
+    )
+    titulo = models.CharField('Título do Quiz', max_length=150)
+    descricao = models.TextField('Instruções do Questionário', blank=True)
+    nota_minima_aprovacao = models.PositiveIntegerField(
+        'Nota Mínima para Aprovação (%)', 
+        default=70, 
+        help_text='Porcentagem mínima de acertos necessária (ex: 70%)'
+    )
+    perguntas_por_tentativa = models.PositiveIntegerField(
+        'Qtd de Perguntas por Tentativa',
+        default=5,
+        help_text='Quantas perguntas serão sorteadas do banco para o colaborador responder a cada tentativa.'
+    )
+    ativo = models.BooleanField('Ativo', default=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Quiz de Fixação'
+        verbose_name_plural = 'Quizzes de Fixação'
+        ordering = ['titulo']
+
+    def __str__(self):
+        return f"{self.titulo} ({self.empresa.nome})"
+
+    def total_perguntas(self):
+        return self.perguntas.count()
+
+    def melhor_tentativa_usuario(self, usuario):
+        """Retorna a tentativa com maior nota do usuário neste quiz."""
+        return self.tentativas.filter(usuario=usuario).order_by('-pontuacao').first()
+
+
+class Pergunta(models.Model):
+    quiz = models.ForeignKey(
+        Quiz, 
+        on_delete=models.CASCADE, 
+        related_name='perguntas', 
+        verbose_name='Quiz'
+    )
+    enunciado = models.TextField('Enunciado da Questão')
+    explicacao = models.TextField(
+        'Explicação / Feedback da Resposta (Opcional)', 
+        blank=True,
+        help_text='Texto explicativo exibido após a resposta para reforçar o aprendizado.'
+    )
+    ordem = models.PositiveIntegerField('Ordem', default=1)
+
+    class Meta:
+        verbose_name = 'Pergunta'
+        verbose_name_plural = 'Perguntas'
+        ordering = ['ordem', 'id']
+
+    def __str__(self):
+        return f"{self.quiz.titulo} -> Pergunta {self.ordem}"
+
+
+class Opcao(models.Model):
+    pergunta = models.ForeignKey(
+        Pergunta, 
+        on_delete=models.CASCADE, 
+        related_name='opcoes', 
+        verbose_name='Pergunta'
+    )
+    texto = models.CharField('Texto da Alternativa', max_length=255)
+    correta = models.BooleanField('Alternativa Correta?', default=False)
+    ordem = models.PositiveIntegerField('Ordem', default=1)
+
+    class Meta:
+        verbose_name = 'Opção de Resposta'
+        verbose_name_plural = 'Opções de Resposta'
+        ordering = ['ordem', 'id']
+
+    def __str__(self):
+        return f"{self.texto} {'(Correta)' if self.correta else ''}"
+
+
+class TentativaQuiz(models.Model):
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='tentativas_quiz', 
+        verbose_name='Colaborador'
+    )
+    quiz = models.ForeignKey(
+        Quiz, 
+        on_delete=models.CASCADE, 
+        related_name='tentativas', 
+        verbose_name='Quiz'
+    )
+    pontuacao = models.PositiveIntegerField('Pontuação Obtida (%)')
+    aprovado = models.BooleanField('Aprovado?')
+    data_tentativa = models.DateTimeField('Data da Tentativa', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Tentativa de Quiz'
+        verbose_name_plural = 'Tentativas de Quizzes'
+        ordering = ['-data_tentativa']
+
+    def __str__(self):
+        status = "Aprovado" if self.aprovado else "Reprovado"
+        return f"{self.usuario.email} - {self.quiz.titulo}: {self.pontuacao}% ({status})"

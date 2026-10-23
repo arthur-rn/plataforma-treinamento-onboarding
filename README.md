@@ -30,6 +30,7 @@ A plataforma utiliza uma **única base de código** para atender múltiplos clie
 * **Linguagem:** Python 3.10+
 * **Framework Web:** Django (Arquitetura MVT)
 * **Frontend / Estilização:** Django Templates + Tailwind CSS (via CDN)
+* **IA:** Google Gemini API(google-genai)
 * **Autenticação:** Custom User Model com login por e-mail e papéis (Superadmin, Gestor, Colaborador)
 * **Processamento de Imagens:** Pillow
 * **Metodologia de Gestão:** Scrum / Ágil (Product Backlog documentado em [`docs/backlog.md`](docs/backlog.md))
@@ -44,8 +45,8 @@ A plataforma utiliza uma **única base de código** para atender múltiplos clie
   - Custom User Model com autenticação por e-mail e vínculo a cargos.
   - Django Admin customizado com suporte a multi-empresas.
   - Fluxo de login e dashboard inicial com isolamento de dados por empresa.
-- [ ] **Sprint 2: Gestão de Trilhas, Módulos e Consumo de Aulas** *(Próxima)*
-- [ ] **Sprint 3: Checklists de Rotina (POPs) e Quizzes de Avaliação**
+- [X] **Sprint 2: Gestão de Trilhas, Módulos e Consumo de Aulas** *(Próxima)*
+- [X] **Sprint 3: Checklists de Rotina (POPs) e Quizzes de Avaliação**
 - [ ] **Sprint 4: Dashboard do Gestor (Progresso dos Alunos) e Relatórios**
 
 ---

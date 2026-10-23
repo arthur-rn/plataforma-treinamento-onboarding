@@ -9,7 +9,7 @@ Desenvolver uma plataforma web de onboarding e treinamento corporativo **multi-t
 
 1. **Novo Colaborador:**
    * *Perfil:* Funcionário recém contratado.
-   * *Objetivo:* Aprender a rotina do cargo, dominar procedimentos operacionais padrão (POPs) e ferramentas da clínica de forma autônoma e segura.
+   * *Objetivo:* Aprender a rotina do cargo, dominar procedimentos operacionais padrão (POPs) e ferramentas da empresa de forma autônoma e segura.
 2. **Gestor / Líder da Empresa:**
    * *Perfil:* Responsável técnico, gerente de unidade ou gerente de RH.
    * *Objetivo:* Acompanhar a evolução dos novatos, garantir conformidade com normas (ex: biossegurança) e gerenciar conteúdos de treinamento.

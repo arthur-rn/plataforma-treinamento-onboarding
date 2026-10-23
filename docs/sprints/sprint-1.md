@@ -52,4 +52,4 @@
 
 * **Sprint 2:** Modelagem de Trilhas, Módulos, Aulas (Vídeo/PDF) e interface do Aluno.
 * **Sprint 3:** Checklists interativos de POPs diários e Quizzes de fixação com notas.
-* **Sprint 4:** Painel do Gestor (Progresso dos alunos) e White-Label (Cores e Logo da clínica).
+* **Sprint 4:** Painel do Gestor (Progresso dos alunos) e White-Label (Cores e Logo da empresa).

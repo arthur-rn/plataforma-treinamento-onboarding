@@ -122,6 +122,95 @@
             </div>
             {% endif %}
 
+            <!-- 4. Seção do Quiz de Fixação (Se a aula tiver um quiz cadastrado) -->
+            {% if quiz and perguntas_sorteadas %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs space-y-6">
+                
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-5">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                                📝 Teste de Fixação
+                            </span>
+                            <span class="text-xs text-slate-400">
+                                Sorteio de {{ perguntas_sorteadas|length }} questões do banco
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800">{{ quiz.titulo }}</h3>
+                        {% if quiz.descricao %}
+                            <p class="text-xs text-slate-500">{{ quiz.descricao }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="text-left sm:text-right shrink-0">
+                        <span class="text-xs text-slate-500 block">Nota Mínima</span>
+                        <span class="text-sm font-bold text-empresa-primaria">{{ quiz.nota_minima_aprovacao }}% de acertos</span>
+                    </div>
+                </div>
+
+                <!-- Banner de Status de Tentativa Anterior -->
+                {% if melhor_tentativa %}
+                    {% if melhor_tentativa.aprovado %}
+                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🏆</span>
+                            <div>
+                                <p class="text-sm font-bold text-emerald-800">Você já foi aprovado neste teste!</p>
+                                <p class="text-xs text-emerald-600">Sua melhor nota: {{ melhor_tentativa.pontuacao }}%. Se quiser praticar com novas perguntas, envie o formulário abaixo.</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-3">
+                        <span class="text-2xl">💡</span>
+                        <div>
+                            <p class="text-sm font-bold text-amber-800">Sua última nota foi {{ melhor_tentativa.pontuacao }}% (Pendente de Aprovação)</p>
+                            <p class="text-xs text-amber-700">Responda as questões sorteadas abaixo para atingir os {{ quiz.nota_minima_aprovacao }}% necessários.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                <!-- Formulário do Questionário -->
+                <form action="{% url 'treinamentos:responder_quiz' empresa.slug trilha.id aula_atual.id quiz.id %}" method="POST" class="space-y-6">
+                    {% csrf_token %}
+
+                    {% for pergunta in perguntas_sorteadas %}
+                    <div class="bg-slate-50/70 rounded-xl p-5 border border-slate-200/80 space-y-3">
+                        <h4 class="text-sm font-bold text-slate-800 leading-snug">
+                            {{ forloop.counter }}. {{ pergunta.enunciado }}
+                        </h4>
+
+                        <div class="space-y-2">
+                            {% for opcao in pergunta.opcoes.all %}
+                            <label class="flex items-center gap-3 p-3 rounded-lg bg-white border border-slate-200 hover:border-blue-400 cursor-pointer transition text-xs font-medium text-slate-700 hover:bg-blue-50/30">
+                                <input type="radio" 
+                                       name="pergunta_{{ pergunta.id }}" 
+                                       value="{{ opcao.id }}" 
+                                       required
+                                       class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-slate-300">
+                                <span class="flex-1">{{ opcao.texto }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="pt-2">
+                        <button type="submit" 
+                                class="w-full sm:w-auto py-3 px-8 rounded-xl text-white font-bold text-sm bg-empresa-primaria hover-bg-empresa-primaria transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Enviar Respostas do Teste</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+            {% endif %}
+
             <!-- Barra de Ação e Navegação Inferior -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
                 
