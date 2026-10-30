@@ -4,16 +4,18 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from empresas.models import Empresa
 from .forms import LoginEmpresaForm
+from .models import CustomUser
 from django.db.models import Q
 from treinamentos.models import Trilha, Checklist
 
 
 def login_empresa_view(request, slug):
-    # 1. Busca a empresa pelo slug da URL (ex: 'empresa-teste')
     empresa = get_object_or_404(Empresa, slug=slug, ativo=True)
 
-    # Se o usuário já estiver logado e for dessa empresa, vai direto para o dashboard
-    if request.user.is_authenticated and request.user.empresa == empresa:
+    # 1. Se já estiver logado, redireciona para a tela certa conforme o cargo/tipo
+    if request.user.is_authenticated and (request.user.is_superuser or request.user.empresa == empresa):
+        if request.user.is_superuser or request.user.tipo == CustomUser.TipoUsuario.GESTOR:
+            return redirect('gestao:dashboard', slug=empresa.slug)
         return redirect('usuarios:dashboard', slug=empresa.slug)
 
     if request.method == 'POST':
@@ -22,16 +24,16 @@ def login_empresa_view(request, slug):
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
 
-            # 2. Tenta autenticar o usuário
             user = authenticate(request, username=email, password=password)
 
             if user is not None:
-                # 3. REGRA DE SEGURANÇA MULTI-TENANT:
-                # O colaborador só pode entrar se a empresa dele for a mesma da URL
-                #Ou se ele for o Super Administrador geral
                 if user.is_superuser or user.empresa == empresa:
                     login(request, user)
                     messages.success(request, f'Bem-vindo de volta, {user.first_name or user.username}!')
+                    
+                    # 2. Redirecionamento baseado no perfil (US-15)
+                    if user.is_superuser or user.tipo == CustomUser.TipoUsuario.GESTOR:
+                        return redirect('gestao:dashboard', slug=empresa.slug)
                     return redirect('usuarios:dashboard', slug=empresa.slug)
                 else:
                     messages.error(request, 'Acesso negado: seu usuário não tem permissão de acesso nesta empresa.')

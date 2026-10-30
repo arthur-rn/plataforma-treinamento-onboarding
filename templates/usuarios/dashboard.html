@@ -16,6 +16,14 @@
         </div>
 
         <div class="flex items-center gap-4">
+            <!-- Botão de retorno ao Painel do Gestor (apenas para Gestores ou Superadmin) -->
+            {% if request.user.tipo == 'GESTOR' or request.user.is_superuser %}
+            <a href="{% url 'gestao:dashboard' empresa.slug %}" 
+               class="text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-xs">
+                <span>📊 Painel do Gestor</span>
+            </a>
+            {% endif %}
+            
             <div class="text-right hidden sm:block">
                 <p class="text-sm font-semibold text-slate-800">{{ request.user.get_full_name|default:request.user.username }}</p>
                 <p class="text-xs text-slate-500 font-medium text-empresa-primaria">{{ request.user.cargo.nome|default:"Colaborador" }}</p>

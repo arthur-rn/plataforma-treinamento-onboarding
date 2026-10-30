@@ -1,0 +1,278 @@
+{% extends 'gestao/base_gestao.html' %}
+
+{% block title %}Painel do Gestor - {{ empresa.nome }}{% endblock %}
+
+{% block gestao_content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Cabeçalho do Dashboard -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-200/60 px-2.5 py-0.5 rounded-md">
+                    Métricas & Indicadores
+                </span>
+                <span class="text-xs text-slate-400">•</span>
+                <span class="text-xs text-slate-500 font-medium">Tempo Real</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                Dashboard de Treinamento
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Acompanhe a retenção, conclusão de tarefas práticas e evolução dos novos colaboradores de <strong>{{ empresa.nome }}</strong>.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="/admin/usuarios/customuser/add/" target="_blank"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-empresa-primaria text-white text-sm font-semibold hover-bg-empresa-primaria transition shadow-xs">
+                <span>➕ Cadastrar Colaborador</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Cards de Métricas Panorâmicas no Topo (US-16) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        
+        <!-- Card 1: Total de Colaboradores -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Colaboradores</span>
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                    👥
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-slate-900">{{ total_colaboradores }}</div>
+                <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                    <span class="text-emerald-600 font-semibold">● Ativos</span> em capacitação
+                </p>
+            </div>
+        </div>
+
+        <!-- Card 2: Média Geral de Progresso nas Trilhas -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Média de Conclusão</span>
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+                    📈
+                </div>
+            </div>
+            <div class="mt-4 space-y-2">
+                <div class="flex items-baseline justify-between">
+                    <div class="text-3xl font-extrabold text-slate-900">{{ media_progresso_geral }}%</div>
+                    <span class="text-xs font-medium text-slate-500">{{ total_trilhas_ativas }} trilha{{ total_trilhas_ativas|pluralize }} ativa{{ total_trilhas_ativas|pluralize }}</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: {{ media_progresso_geral }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Taxa de Aprovação em Quizzes -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Aprovação em Quizzes</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                    🎯
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-slate-900">{{ taxa_aprovacao_quizzes }}%</div>
+                <p class="text-xs text-slate-500 mt-1">
+                    Baseado em <strong>{{ total_tentativas_global }}</strong> tentativa{{ total_tentativas_global|pluralize }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Card 4: Rotinas Práticas / Checklists -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">POPs & Checklists</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                    📋
+                </div>
+            </div>
+            <div class="mt-4 space-y-2">
+                <div class="flex items-baseline justify-between">
+                    <div class="text-3xl font-extrabold text-slate-900">{{ media_checklists_geral }}%</div>
+                    <span class="text-xs font-medium text-slate-500">{{ total_checklists_ativos }} rotina{{ total_checklists_ativos|pluralize }}</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: {{ media_checklists_geral }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Tabela com Listagem de Colaboradores (US-16) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        
+        <!-- Barra de Busca Rápida -->
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">Colaboradores em Treinamento</h2>
+                <p class="text-xs text-slate-500">Monitore o progresso individual de cada profissional</p>
+            </div>
+
+            <form method="GET" class="flex items-center gap-2">
+                <div class="relative w-full sm:w-72">
+                    <input type="text" 
+                           name="q" 
+                           value="{{ busca }}" 
+                           placeholder="Buscar por nome, e-mail ou cargo..." 
+                           class="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+                    Filtrar
+                </button>
+                {% if busca %}
+                <a href="{% url 'gestao:dashboard' empresa.slug %}" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold transition" title="Limpar filtro">
+                    ✕
+                </a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Tabela -->
+        {% if colaboradores_dados %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50/70 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <th class="py-3.5 px-6">Colaborador</th>
+                        <th class="py-3.5 px-4">Cargo</th>
+                        <th class="py-3.5 px-4">Trilhas de Estudo</th>
+                        <th class="py-3.5 px-4">Checklists Práticos</th>
+                        <th class="py-3.5 px-4 text-center">Quizzes</th>
+                        <th class="py-3.5 px-4">Cadastro</th>
+                        <th class="py-3.5 px-6 text-right">Ação</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    {% for item in colaboradores_dados %}
+                    <tr class="hover:bg-slate-50/60 transition group">
+                        
+                        <!-- Avatar + Nome + E-mail -->
+                        <td class="py-4 px-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm uppercase shrink-0">
+                                    {{ item.usuario.first_name|default:item.usuario.username|slice:":1" }}{{ item.usuario.last_name|default:""|slice:":1" }}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="font-bold text-slate-900 block truncate">
+                                        {{ item.usuario.get_full_name|default:item.usuario.username }}
+                                    </span>
+                                    <p class="text-xs text-slate-500 truncate">{{ item.usuario.email }}</p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Cargo -->
+                        <td class="py-4 px-4 whitespace-nowrap">
+                            {% if item.usuario.cargo %}
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-800">
+                                    {{ item.usuario.cargo.nome }}
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-normal text-slate-400 italic">
+                                    Geral (Sem cargo)
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Progresso nas Trilhas -->
+                        <td class="py-4 px-4 whitespace-nowrap min-w-[180px]">
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold {% if item.progresso_trilhas == 100 %}text-emerald-600{% else %}text-slate-700{% endif %}">
+                                        {{ item.progresso_trilhas }}%
+                                    </span>
+                                    <span class="text-slate-400 text-[11px]">
+                                        {{ item.aulas_concluidas }}/{{ item.total_aulas }} aulas
+                                    </span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                    <div class="{% if item.progresso_trilhas == 100 %}bg-emerald-500{% else %}bg-empresa-primaria{% endif %} h-2 rounded-full transition-all duration-300"
+                                         style="width: {{ item.progresso_trilhas }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Progresso nos Checklists -->
+                        <td class="py-4 px-4 whitespace-nowrap min-w-[180px]">
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold {% if item.progresso_checklists == 100 %}text-emerald-600{% else %}text-slate-700{% endif %}">
+                                        {{ item.progresso_checklists }}%
+                                    </span>
+                                    <span class="text-slate-400 text-[11px]">
+                                        {{ item.itens_concluidos }}/{{ item.total_itens }} tarefas
+                                    </span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                    <div class="{% if item.progresso_checklists == 100 %}bg-emerald-500{% else %}bg-amber-500{% endif %} h-2 rounded-full transition-all duration-300"
+                                         style="width: {{ item.progresso_checklists }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Quizzes -->
+                        <td class="py-4 px-4 whitespace-nowrap text-center">
+                            {% if item.total_tentativas_quiz > 0 %}
+                                <div class="inline-flex flex-col items-center">
+                                    <span class="text-xs font-bold {% if item.media_notas_quiz >= 70 %}text-emerald-600{% else %}text-amber-600{% endif %}">
+                                        {{ item.media_notas_quiz }}% média
+                                    </span>
+                                    <span class="text-[11px] text-slate-400">
+                                        {{ item.total_quizzes_aprovados }} aprovado{{ item.total_quizzes_aprovados|pluralize }}
+                                    </span>
+                                </div>
+                            {% else %}
+                                <span class="text-xs text-slate-400 italic">Sem tentativas</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Data de Cadastro -->
+                        <td class="py-4 px-4 whitespace-nowrap text-xs text-slate-500">
+                            {{ item.usuario.date_joined|date:"d/m/Y" }}
+                        </td>
+
+                        <!-- Ação / Ver Ficha -->
+                        <td class="py-4 px-6 whitespace-nowrap text-right">
+                            <a href="{% url 'gestao:colaborador_detalhe' empresa.slug item.usuario.id %}" 
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-900 hover:text-white transition shadow-2xs">
+                                <span>Ver Ficha</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-12 text-center space-y-3">
+            <div class="text-4xl">👥</div>
+            <h3 class="text-base font-bold text-slate-800">Nenhum colaborador encontrado</h3>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto">
+                {% if busca %}
+                    Não encontramos resultados para a busca "{{ busca }}".
+                {% else %}
+                    Ainda não há colaboradores cadastrados nesta empresa.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

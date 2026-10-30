@@ -7,6 +7,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # Rotas dos Treinamentos (Trilhas e Aulas)
     path('', include('treinamentos.urls')),
+    # Rotas do Painel do Gestor (Sprint 4)
+    path('', include('empresas.urls')),
     # Rotas da aplicação por empresa
     path('', include('usuarios.urls')),
 ]

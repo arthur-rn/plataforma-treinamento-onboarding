@@ -46,8 +46,11 @@ A plataforma utiliza uma **única base de código** para atender múltiplos clie
   - Django Admin customizado com suporte a multi-empresas.
   - Fluxo de login e dashboard inicial com isolamento de dados por empresa.
 - [X] **Sprint 2: Gestão de Trilhas, Módulos e Consumo de Aulas** *(Próxima)*
-- [X] **Sprint 3: Checklists de Rotina (POPs) e Quizzes de Avaliação**
-- [ ] **Sprint 4: Dashboard do Gestor (Progresso dos Alunos) e Relatórios**
+- [x] **Sprint 4: Painel do Gestor (Métricas) e White-Label** *(Concluída)*
+  - Controle de acesso por perfil e redirecionamento de login (Gestor vs Colaborador).
+  - Dashboard gerencial com métricas panorâmicas e tabela de colaboradores.
+  - Ficha individual do aluno com auditoria aula por aula, rotinas e quizzes.
+  - Customização de marca White-Label com live preview e aplicação imediata.
 
 ---
 
